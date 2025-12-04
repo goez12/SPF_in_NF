@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Scheitelpunktform → Normalform</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      margin: 20px;
+      max-width: 900px;
+      font-size: 17px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      color: #555;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      border: 1px solid #ccc;
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      background: #ffffff;
+    }
+
+    label {
+      display: inline-block;
+      width: 120px;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100px;
+      padding: 4px;
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .output {
+      margin-top: 10px;
+      font-size: 1.1rem;
+    }
+
+    .math {
+      font-family: "Cambria Math", "Times New Roman", serif;
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    /* Farben für a, d, e */
+    .col-a { color: #c62828; font-weight: 600; }  /* rot */
+    .col-d { color: #1565c0; font-weight: 600; }  /* blau */
+    .col-e { color: #2e7d32; font-weight: 600; }  /* grün */
+
+    /* Rechenschritte */
+    .steps {
+      margin-top: 15px;
+      line-height: 1.55;
+    }
+
+    .step-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .step-formula {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 20px;
+      min-width: 450px;
+      white-space: nowrap;
+    }
+
+    .step-comment {
+      margin-left: 25px;
+      color: #555;
+      font-size: 17px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Von der Scheitelpunktform zur Normalform</h1>
+  <div class="subtitle">
+    Quadratische Funktion: <span class="math">f(x) = a(x - d)² + e</span>
+  </div>
+
+  <div class="card">
+    <h2>Eingabe der Scheitelpunktform</h2>
+    <p>Gib die Parameter <span class="math">a</span>, <span class="math">d</span> und <span class="math">e</span> ein:</p>
+
+    <div>
+      <label for="aInput">a =</label>
+      <input type="number" id="aInput" value="3" step="0.1">
+    </div>
+    <div>
+      <label for="dInput">d =</label>
+      <input type="number" id="dInput" value="2" step="0.1">
+    </div>
+    <div>
+      <label for="eInput">e =</label>
+      <input type="number" id="eInput" value="-8" step="0.1">
+    </div>
+
+    <button onclick="berechneNormalform()">Normalform berechnen</button>
+    <div class="hint">
+      Hinweis: Die Scheitelpunktform lautet <span class="math">f(x) = a(x - d)² + e</span>,
+      der Scheitel liegt bei <span class="math">(d | e)</span>.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ergebnis: Normalform</h2>
+    <div id="outputNormalform" class="output math">
+      f(x) = …
+    </div>
+    <h3>Rechnung</h3>
+    <div id="outputSteps" class="steps math">
+      Die Rechenschritte erscheinen hier.
+    </div>
+  </div>
+
+  <script>
+    function formatNumber(num) {
+      if (!isFinite(num)) return "NaN";
+      if (Number.isInteger(num)) return num.toString();
+      return parseFloat(num.toFixed(2)).toString();
+    }
+
+    function buildNormalform(A, B, C) {
+      const AStr = formatNumber(A);
+      const BAbsStr = formatNumber(Math.abs(B));
+      const CAbsStr = formatNumber(Math.abs(C));
+
+      let s = "f(x) = ";
+
+      // ax²
+      if (A === 1) {
+        s += "x²";
+      } else if (A === -1) {
+        s += "-x²";
+      } else {
+        s += AStr + "x²";
+      }
+
+      // bx
+      if (Math.abs(B) > 1e-12) {
+        s += (B >= 0 ? " + " : " - ") + BAbsStr + "x";
+      }
+
+      // c
+      if (Math.abs(C) > 1e-12) {
+        s += (C >= 0 ? " + " : " - ") + CAbsStr;
+      }
+
+      return s;
+    }
+
+    function berechneNormalform() {
+      const a = parseFloat(document.getElementById("aInput").value);
+      const d = parseFloat(document.getElementById("dInput").value);
+      const e = parseFloat(document.getElementById("eInput").value);
+
+      const outputNorm = document.getElementById("outputNormalform");
+      const outputSteps = document.getElementById("outputSteps");
+
+      if (isNaN(a) || isNaN(d) || isNaN(e)) {
+        outputNorm.textContent = "Bitte alle Werte a, d und e korrekt eingeben.";
+        outputSteps.textContent = "";
+        return;
+      }
+      if (Math.abs(a) < 1e-12) {
+        outputNorm.textContent = "a darf nicht 0 sein (sonst ist es keine quadratische Funktion).";
+        outputSteps.textContent = "";
+        return;
+      }
+
+      const aStr = formatNumber(a);
+      const dStr = formatNumber(d);
+      const eStr = formatNumber(e);
+      const eAbsStr = formatNumber(Math.abs(e));
+
+      // (x - d)² = x² - 2dx + d²
+      const k2 = -2 * d;    // Koeffizient vor x
+      const k3 = d * d;     // konstantes Glied
+      const k2Str = formatNumber(k2);
+      const k2AbsStr = formatNumber(Math.abs(k2));
+      const k3Str = formatNumber(k3);
+
+      // Ausmultiplizieren:
+      const b = a * k2;         // Koeffizient vor x
+      const cZw = a * k3;       // Konstante aus der Klammer
+      const c = cZw + e;        // endgültige Konstante
+
+      const bStr = formatNumber(b);
+      const bAbsStr = formatNumber(Math.abs(b));
+      const cZwStr = formatNumber(cZw);
+      const cStr = formatNumber(c);
+      const cAbsStr = formatNumber(Math.abs(c));
+
+      // 1. Zeile: f(x) = a·(x - d)² ± e
+      const signInside = d >= 0 ? " - " : " + ";
+      const dInsideStr = formatNumber(Math.abs(d));
+      const signE = e >= 0 ? " + " : " - ";
+
+      const line1 =
+        `f(x) = <span class="col-a">${aStr}</span>·(x` +
+        `${signInside}<span class="col-d">${dInsideStr}</span>)²` +
+        `${signE}<span class="col-e">${eAbsStr}</span>`;
+
+      // 2. Zeile: Binomische Formel anwenden
+      let poly1 = "x²";
+      if (Math.abs(k2) > 1e-12) {
+        poly1 += (k2 >= 0 ? " + " : " - ") + k2AbsStr + "x";
+      }
+      if (Math.abs(k3) > 1e-12) {
+        poly1 += (k3 >= 0 ? " + " : " - ") + formatNumber(Math.abs(k3));
+      }
+
+      const line2 =
+        `= <span class="col-a">${aStr}</span>·(${poly1})` +
+        `${signE}<span class="col-e">${eAbsStr}</span>`;
+
+      // 3. Zeile: Klammer ausmultiplizieren
+      // a·x²
+      let termX2;
+      if (a === 1) {
+        termX2 = "x²";
+      } else if (a === -1) {
+        termX2 = "-x²";
+      } else {
+        termX2 = `<span class="col-a">${aStr}</span>x²`;
+      }
+
+      let line3 = "= " + termX2;
+
+      if (Math.abs(b) > 1e-12) {
+        line3 += (b >= 0 ? " + " : " - ") + bAbsStr + "x";
+      }
+      if (Math.abs(cZw) > 1e-12) {
+        line3 += (cZw >= 0 ? " + " : " - ") + formatNumber(Math.abs(cZw));
+      }
+      line3 += signE + `<span class="col-e">${eAbsStr}</span>`;
+
+      // 4. Zeile: Zusammenfassen
+      const line4 = buildNormalform(a, b, c);
+
+      // Normalform oben anzeigen
+      outputNorm.textContent = line4;
+
+      // Rechenschritte mit Kommentaren
+      const stepsHtml = `
+        <div class="step-row">
+          <div class="step-formula">${line1}</div>
+          <div class="step-comment"></div>
+        </div>
+        <div class="step-row">
+          <div class="step-formula">${line2}</div>
+          <div class="step-comment">Binomische Formel anwenden</div>
+        </div>
+        <div class="step-row">
+          <div class="step-formula">${line3}</div>
+          <div class="step-comment">Klammer ausmultiplizieren</div>
+        </div>
+        <div class="step-row">
+          <div class="step-formula">${line4}</div>
+          <div class="step-comment">Zusammenfassen</div>
+        </div>
+      `;
+      outputSteps.innerHTML = stepsHtml;
+    }
+
+    // Beispielwerte direkt anzeigen
+    berechneNormalform();
+  </script>
+
+</body>
+</html>
